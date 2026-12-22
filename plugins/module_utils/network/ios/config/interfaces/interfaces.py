@@ -171,24 +171,13 @@ class Interfaces(ResourceModule):
             self.commands.insert(begin, self._tmplt.render(want or have, "interface", False))
 
     def _compare_enable(self, want, have):
-        """Handle the `enable` command (100G mode of a Catalyst 9600 C9600-LC-24C port).
+        """Handle the `enable` interface command for dual-mode / shared port-group interfaces.
 
-        `enable` is only accepted on the ports that can run in 100G mode (the HundredGigE
-        or FortyGigabitEthernet interface of such a port), so it is never sent for any other interface. Turning it on is added to the commands here, turning
-        it off is returned to the caller, so that it is the last command of the interface.
+        Turning it on is added to the commands here; turning it off is returned to the
+        caller so that `no enable` is the last command emitted for the interface.
         """
         want_enable = want.get("enable")
         have_enable = bool(have.get("enable"))
-        name = (want or have).get("name", "")
-        if not self._enable_supported(name):
-            if want_enable:
-                self._module.warn(
-                    "enable is not applied to {0}: it is only available on the 100G capable "
-                    "ports (HundredGigE or FortyGigabitEthernet) of a Catalyst 9600 C9600-LC-24C line card.".format(
-                        name,
-                    ),
-                )
-            return False
         if want_enable is True and not have_enable:
             self.addcmd(want, "enable", False)
         elif want_enable is False and have_enable:
@@ -196,11 +185,6 @@ class Interfaces(ResourceModule):
         elif want_enable is None and have_enable:
             return True
         return False
-
-    @staticmethod
-    def _enable_supported(name):
-        """Return True for the interfaces that can take the `enable` command."""
-        return name.startswith(("HundredGigE", "FortyGigabitEthernet"))
 
     def purge(self, have):
         """Handle operation for purged state"""

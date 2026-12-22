@@ -103,13 +103,12 @@ Parameters
                         </ul>
                 </td>
                 <td>
-                        <div>Run a Hundred Gigabit Ethernet port in 100G mode (the <code>enable</code> command).</div>
-                        <div>On a Catalyst 9600 C9600-LC-24C line card every port is a 40G port by default. The odd-numbered ports 25 to 47 only run in 100G mode once <code>enable</code> is entered, which disables 40G on that port and on the port below it.</div>
+                        <div>Configure the interface <code>enable</code> / <code>no enable</code> speed-mode command on dual-mode or shared port-group interfaces.</div>
+                        <div>Used on Catalyst 9000 platforms to activate a higher-speed interface in a shared port group, such as <code>HundredGigE</code> 100G mode on Catalyst 9600 (C9600-LC-24C), Catalyst 9500 High Performance, and Catalyst 9400 (Supervisor 2/2XL), or <code>TwentyFiveGigE</code> / <code>FortyGigabitEthernet</code> uplinks on Catalyst 9400 (Supervisor 1XL-Y).</div>
                         <div>Set the value to <code>true</code> to enter <code>enable</code> or to <code>false</code> to enter <code>no enable</code>.</div>
                         <div><code>no enable</code> changes the port speed mode and can flap the link.</div>
                         <div>With <em>state=replaced</em>, <em>state=overridden</em> and <em>state=deleted</em> an interface that has <code>enable</code> configured and does not set this option gets <code>no enable</code>, like any other option.</div>
-                        <div>The option is only applied to HundredGigE and FortyGigabitEthernet interfaces, for any other interface it is skipped with a warning.</div>
-                        <div>IOS only accepts the command on the ports that can run in both modes, make sure that the port you set it on is one of them.</div>
+                        <div>IOS only accepts this command on ports that support speed-mode switching; setting it on an unsupported interface fails on apply.</div>
                 </td>
             </tr>
             <tr>

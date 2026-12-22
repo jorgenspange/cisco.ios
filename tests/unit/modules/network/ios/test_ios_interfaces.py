@@ -963,7 +963,7 @@ class TestIosInterfacesModule(TestIosModule):
              enable
             interface HundredGigE1/0/27
              description Not in 100G mode yet
-            interface FortyGigabitEthernet1/0/29
+            interface FortyGigabitEthernet1/0/1
              description 40G port
             """,
         )
@@ -979,18 +979,34 @@ class TestIosInterfacesModule(TestIosModule):
         result = self.execute_module(changed=True)
         self.assertEqual(result["commands"], ["interface HundredGigE1/0/27", "enable"])
 
-    def test_ios_interfaces_enable_on_fortygigabitethernet(self):
+    def test_ios_interfaces_enable_on_twentyfivegige_and_fortygigabitethernet(self):
         self.execute_show_command.return_value = dedent(
             """\
-            interface FortyGigabitEthernet1/0/27
-             description 40G mode
+            interface TwentyFiveGigE5/0/1
+             description 25G uplink
+            interface FortyGigabitEthernet5/0/9
+             description 40G uplink
             """,
         )
         set_module_args(
-            {"config": [{"name": "FortyGigabitEthernet1/0/27", "enable": True}], "state": "merged"},
+            {
+                "config": [
+                    {"name": "TwentyFiveGigE5/0/1", "enable": True},
+                    {"name": "FortyGigabitEthernet5/0/9", "enable": True},
+                ],
+                "state": "merged",
+            },
         )
         result = self.execute_module(changed=True)
-        self.assertEqual(result["commands"], ["interface FortyGigabitEthernet1/0/27", "enable"])
+        self.assertEqual(
+            result["commands"],
+            [
+                "interface FortyGigabitEthernet5/0/9",
+                "enable",
+                "interface TwentyFiveGigE5/0/1",
+                "enable",
+            ],
+        )
 
     def test_ios_interfaces_enable_merged_idempotent(self):
         self.execute_show_command.return_value = dedent(
@@ -1125,43 +1141,14 @@ class TestIosInterfacesModule(TestIosModule):
             ["interface HundredGigE1/0/27", "shutdown", "no enable"],
         )
 
-    def test_ios_interfaces_enable_skipped_on_other_interfaces(self):
-        self.execute_show_command.return_value = dedent(
-            """\
-            interface GigabitEthernet1
-             description Management
-            interface TenGigabitEthernet1/1/1
-             description 10G port
-            """,
+    def test_ios_interfaces_enable_no_enable_in_running_config(self):
+        self.execute_show_command.return_value = (
+            "interface HundredGigE2/0/25\n shutdown\n no enable \n"
         )
         set_module_args(
-            {
-                "config": [
-                    {"name": "GigabitEthernet1", "enable": True},
-                    {"name": "TenGigabitEthernet1/1/1", "enable": True},
-                ],
-                "state": "merged",
-            },
+            {"config": [{"name": "HundredGigE2/0/25", "enable": False}], "state": "merged"},
         )
-        with patch("ansible.module_utils.basic.AnsibleModule.warn") as warn:
-            self.execute_module(changed=False, commands=[])
-        messages = [call.args[0] for call in warn.call_args_list]
-        self.assertEqual(len(messages), 2)
-        self.assertIn("GigabitEthernet1", messages[0])
-
-    def test_ios_interfaces_enable_false_on_other_interfaces_is_silent(self):
-        self.execute_show_command.return_value = dedent(
-            """\
-            interface GigabitEthernet1
-             description Management
-            """,
-        )
-        set_module_args(
-            {"config": [{"name": "GigabitEthernet1", "enable": False}], "state": "merged"},
-        )
-        with patch("ansible.module_utils.basic.AnsibleModule.warn") as warn:
-            self.execute_module(changed=False, commands=[])
-        warn.assert_not_called()
+        self.execute_module(changed=False, commands=[])
 
     def test_ios_interfaces_enable_gathered(self):
         self.execute_show_command.return_value = dedent(

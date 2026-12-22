@@ -50,15 +50,15 @@ options:
         type: bool
       enable:
         description:
-          - Run a Hundred Gigabit Ethernet port in 100G mode (the C(enable) command).
-          - On a Catalyst 9600 C9600-LC-24C line card every port is a 40G port by default. The odd-numbered ports 25 to 47
-            only run in 100G mode once C(enable) is entered, which disables 40G on that port and on the port below it.
+          - Configure the interface C(enable) / C(no enable) speed-mode command on dual-mode or shared port-group interfaces.
+          - Used on Catalyst 9000 platforms to activate a higher-speed interface in a shared port group, such as
+            C(HundredGigE) 100G mode on Catalyst 9600 (C9600-LC-24C), Catalyst 9500 High Performance, and Catalyst 9400
+            (Supervisor 2/2XL), or C(TwentyFiveGigE) / C(FortyGigabitEthernet) uplinks on Catalyst 9400 (Supervisor 1XL-Y).
           - Set the value to C(true) to enter C(enable) or to C(false) to enter C(no enable).
           - C(no enable) changes the port speed mode and can flap the link.
           - With I(state=replaced), I(state=overridden) and I(state=deleted) an interface that has C(enable) configured and
             does not set this option gets C(no enable), like any other option.
-          - The option is only applied to HundredGigE and FortyGigabitEthernet interfaces, for any other interface it is skipped with a warning.
-          - IOS only accepts the command on the ports that can run in both modes, make sure that the port you set it on is one of them.
+          - IOS only accepts this command on ports that support speed-mode switching; setting it on an unsupported interface fails on apply.
         type: bool
       speed:
         description:
